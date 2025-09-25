@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Меню - Суши-бар IZI{% endblock title %}
+{% block content %}
+<div class="container">
+    <h1 class="text-center my-4">🍽️ Наше меню</h1>
+
+    <!-- Кнопки для фильтрации по категориям -->
+    <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button class="btn btn-outline-primary category-btn active" data-category="all">Всі</button>
+                    {% for category in categories %}
+                    <button class="btn btn-outline-primary category-btn" data-category="{{ category }}">{{ category }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+
+    <div class="row" id="menu-items">
+        {% for item in menu_items %}
+        <div class="col-md-6 col-lg-4 mb-4 menu-item" data-category="{{ item.category }}">
+            <div class="card h-100">
+                {% if item.image_path %}
+                <img src="{{ item.image_path }}" class="card-img-top" alt="{{ item.name }}">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <span class="text-muted">Немає зображення</span>
+                </div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ item.name }}</h5>
+                    <p class="card-text flex-grow-1">{{ item.description or "Смачна страва японської кухні" }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                        <span class="fw-bold">₴{{ "%.2f"|format(item.price) }}</span>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('orders.add_to_cart', item_id=item.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Додати в кошик
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">Увійти щоб замовити</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Фильтрация по категориям
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    const menuItems = document.querySelectorAll('.menu-item');
+    
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            categoryButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const category = this.getAttribute('data-category');
+            
+            menuItems.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock content %}
